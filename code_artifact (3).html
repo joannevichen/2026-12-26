@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐑羊肉堡揪來一些狼🐺 — YOUNGROU CASTLE INVITATION</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 全局字型與古堡氛圍背景設定 */
+        html, body, * {
+            font-family: 'Microsoft JhengHei', '微軟正黑體', sans-serif !important;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #2d1b18 0%, #1a0f0d 60%, #0d0706 100%);
+            color: #3a2318;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 純 CSS 金色浮動微粒層（絕對不阻擋點擊） */
+        .dust-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .dust {
+            position: absolute;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(255, 224, 150, 0.9) 0%, rgba(212, 175, 55, 0) 70%);
+            animation: floatDust var(--dur, 10s) linear infinite;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes floatDust {
+            0% {
+                transform: translateY(105vh) translateX(0px) scale(0.6);
+                opacity: 0;
+            }
+            15% { opacity: 0.75; }
+            85% { opacity: 0.55; }
+            100% {
+                transform: translateY(-10vh) translateX(var(--drift, 30px)) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* 羊皮紙質感 */
+        .parchment {
+            background: linear-gradient(135deg, #f5e6c8 0%, #ead2a8 45%, #dcc08e 100%);
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.7),
+                inset 0 0 60px rgba(139, 94, 43, 0.35),
+                0 0 0 2px #c89d54,
+                0 0 0 6px #4a1c1c,
+                0 0 0 8px #c89d54;
+            position: relative;
+        }
+
+        /* 古堡邊框裝飾角 */
+        .corner-ornament {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border: 3px solid #9c6f29;
+            pointer-events: none;
+        }
+        .corner-tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+        .corner-tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+        .corner-br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+        /* 信封開場容器 */
+        .envelope-wrapper {
+            perspective: 1200px;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .envelope-box {
+            background: linear-gradient(160deg, #e7d0a3 0%, #d4b47c 50%, #c09a5c 100%);
+            border: 3px solid #8a6127;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), inset 0 0 40px rgba(92, 54, 18, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 信封上蓋三角形 */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 55%;
+            background: linear-gradient(180deg, #cca868 0%, #dfbe86 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 3;
+            border-bottom: 2px solid #8a6127;
+            filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35));
+            pointer-events: none;
+        }
+
+        .envelope-wrapper.opened .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        /* 酒紅色火漆封蠟 */
+        .wax-seal {
+            background: radial-gradient(circle at 35% 35%, #b52b2b 0%, #7d1515 55%, #4a0909 100%);
+            box-shadow:
+                0 6px 16px rgba(0, 0, 0, 0.65),
+                inset 0 2px 5px rgba(255, 160, 160, 0.35),
+                inset 0 -4px 8px rgba(40, 0, 0, 0.8);
+            border: 2px solid #590c0c;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            z-index: 20;
+        }
+
+        .wax-seal:hover {
+            transform: translate(-50%, -50%) scale(1.08) rotate(-3deg);
+            box-shadow:
+                0 8px 24px rgba(181, 43, 43, 0.75),
+                inset 0 2px 8px rgba(255, 200, 150, 0.5);
+        }
+
+        .wax-seal:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        /* 火漆封蠟碎裂與淡出動畫 */
+        .wax-seal.cracking {
+            animation: waxCrackFade 0.6s ease forwards;
+            pointer-events: none;
+        }
+
+        @keyframes waxCrackFade {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+                filter: brightness(1);
+            }
+            35% {
+                opacity: 0.9;
+                transform: translate(-50%, -50%) scale(1.14) rotate(-8deg);
+                filter: brightness(1.3);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -40%) scale(1.4) rotate(14deg);
+                filter: blur(4px);
+            }
+        }
+
+        /* 邀請函內頁展開動畫 */
+        .letter-container {
+            display: none;
+            opacity: 0;
+            transform: translateY(32px) scale(0.97);
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .letter-container.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* 人物卡片與微光 hover 特效 */
+        .character-card {
+            background: rgba(255, 248, 232, 0.8);
+            border: 2px solid #b88b44;
+            box-shadow: 0 8px 24px rgba(58, 35, 24, 0.25);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .character-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 32px rgba(125, 21, 21, 0.3), 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        /* 徽章封面框 */
+        .photo-frame {
+            border: 4px solid #7d1515;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4), inset 0 0 14px rgba(0,0,0,0.5);
+            cursor: zoom-in;
+        }
+
+        /* 倒數計時器格子 */
+        .countdown-box {
+            background: linear-gradient(180deg, #5e1717 0%, #3d0c0c 100%);
+            border: 2px solid #d4af37;
+            color: #fceabb;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+        }
+
+        /* 金色酒紅按鈕 */
+        .btn-royal {
+            background: linear-gradient(135deg, #8c1d1d 0%, #5c0f0f 100%);
+            border: 2px solid #d4af37;
+            color: #fff3d1;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .btn-royal:hover {
+            background: linear-gradient(135deg, #a82424 0%, #731515 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-outline-gold {
+            background: rgba(58, 35, 24, 0.12);
+            border: 2px solid #8a6127;
+            color: #5c3a21;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .btn-outline-gold:hover {
+            background: rgba(138, 97, 39, 0.22);
+            transform: translateY(-2px);
+        }
+
+        /* Lightbox 彈窗 */
+        .lightbox {
+            background: rgba(10, 5, 4, 0.92);
+            backdrop-filter: blur(6px);
+        }
+
+        /* 搖曳燭光動畫 */
+        @keyframes flicker {
+            0%, 100% { opacity: 0.85; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.04); }
+        }
+        .candle-glow {
+            animation: flicker 2.8s infinite ease-in-out;
+        }
+
+        /* 灑落星光/紙花動畫 */
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            animation: confettiFall 2.4s ease-out forwards;
+        }
+        @keyframes confettiFall {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4);
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6 md:p-10">
+
+    <!-- 純 CSS 金色微粒背景 -->
+    <div id="dust-layer" class="dust-layer" aria-hidden="true"></div>
+
+    <!-- 主容器 -->
+    <main class="relative z-10 w-full max-w-4xl mx-auto">
+
+        <!-- 1. 封蠟拆信互動開場 -->
+        <section id="envelope-section" class="envelope-wrapper w-full max-w-xl mx-auto text-center my-6 sm:my-10">
+            <div class="mb-6">
+                <p class="text-amber-300 tracking-widest text-xs sm:text-sm font-bold drop-shadow">
+                    ✦ YOUNGROU CASTLE INVITATION ✦
+                </p>
+                <h1 class="text-2xl sm:text-3xl font-bold text-amber-100 mt-1 drop-shadow-lg">
+                    🐑羊肉堡揪來一些狼🐺
+                </h1>
+            </div>
+
+            <!-- 信封本體 -->
+            <div id="envelope-box" class="envelope-box rounded-xl w-full aspect-[4/3] sm:aspect-[16/10] flex flex-col items-center justify-end p-6 shadow-2xl">
+                <!-- 信封上蓋 -->
+                <div class="envelope-flap"></div>
+
+                <!-- 火漆封蠟 (可點擊) -->
+                <button id="wax-seal-btn" type="button" aria-label="點擊火漆封蠟拆封邀請函"
+                    class="wax-seal absolute top-[46%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 sm:w-28 sm:h-28 rounded-full flex flex-col items-center justify-center text-amber-100">
+                    <span class="text-2xl sm:text-3xl leading-none mb-0.5 pointer-events-none">🐏</span>
+                    <span class="text-sm sm:text-base font-bold tracking-widest border-y border-amber-300/60 px-2.5 py-0.5 pointer-events-none">拆封</span>
+                </button>
+
+                <!-- 底部文字 -->
+                <div class="relative z-10 text-amber-950/80 font-bold text-xs sm:text-sm tracking-widest pointer-events-none">
+                    YOUNGROU CASTLE INVITATION
+                </div>
+            </div>
+
+            <!-- 拆信按鈕 -->
+            <div class="mt-8">
+                <button id="open-btn" type="button"
+                    class="btn-royal px-8 py-3.5 rounded-full text-base sm:text-lg font-bold tracking-wider inline-flex items-center gap-2">
+                    <span>📜</span>
+                    <span>開啟邀請函</span>
+                </button>
+                <p class="text-amber-200/75 text-xs sm:text-sm mt-3 candle-glow">
+                    （點擊上方酒紅色火漆封蠟「拆封」或按鈕開啟）
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. 邀請函主內容 (內頁) -->
+        <section id="letter-section" class="letter-container w-full">
+            <article class="parchment rounded-2xl p-6 sm:p-10 md:p-12 overflow-hidden">
+                <!-- 四角古堡邊框裝飾 -->
+                <div class="corner-ornament corner-tl"></div>
+                <div class="corner-ornament corner-tr"></div>
+                <div class="corner-ornament corner-bl"></div>
+                <div class="corner-ornament corner-br"></div>
+
+                <!-- 頂部徽章與標題 -->
+                <header class="text-center border-b-2 border-amber-900/20 pb-6 mb-8">
+                    <div class="inline-flex items-center justify-center gap-2 px-4 py-1 rounded-full bg-red-950 text-amber-200 text-xs sm:text-sm font-bold tracking-widest border border-amber-500/60 mb-4 shadow">
+                        <span>🏰</span>
+                        <span>YOUNGROU CASTLE INVITATION</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-red-950 tracking-wide mb-3">
+                        🐑羊肉堡揪來一些狼🐺
+                    </h1>
+                    <p class="text-lg sm:text-xl font-bold text-amber-900 tracking-widest">
+                        活動時間：2026/12/26 14:00
+                    </p>
+                </header>
+
+                <!-- 信件正文 -->
+                <div class="max-w-2xl mx-auto text-center sm:text-left bg-amber-50/70 border border-amber-800/30 rounded-xl p-6 sm:p-8 shadow-inner mb-10">
+                    <p class="text-lg sm:text-xl leading-relaxed sm:leading-loose text-stone-900 font-medium">
+                        呼叫各位貴賓！有空記得私訊一下<strong class="text-red-900">「🐑羊肉堡揪來一些狼🐺」</strong>官方帳號，<strong class="text-amber-900">🐏羊煩管家</strong>這幾天會悄悄送上 12/26 的行前小叮嚀唷！
+                    </p>
+                    <div class="mt-6 text-right">
+                        <p class="text-xl sm:text-2xl font-bold text-red-950 tracking-wider">
+                            🥩肉會 敬上
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 3. 兩位靈魂人物圖文展示區塊 -->
+                <section class="mb-10">
+                    <div class="text-center mb-6">
+                        <h2 class="text-xl sm:text-2xl font-bold text-red-950 inline-flex items-center gap-2 border-b-2 border-red-900/40 pb-1">
+                            <span>🕯️</span>
+                            <span>古堡靈魂人物</span>
+                            <span>🕯️</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-amber-900/80 mt-2">
+                            點擊卡片查看本人照片
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                        <!-- 羊煩管家卡片 -->
+                        <div class="character-card rounded-xl p-4 sm:p-5 flex flex-col">
+                            <button type="button"
+                                class="photo-frame w-full rounded-lg overflow-hidden mb-4 aspect-[3/4] bg-gradient-to-b from-[#4a2720] via-[#2f1713] to-[#1a0c0a] flex flex-col items-center justify-center relative p-6 text-center select-none lightbox-trigger"
+                                data-img="S__79691839.jpg"
+                                data-emoji="🐏"
+                                data-title="🐏 羊煩管家"
+                                data-caption="手持古堡邀請函，身穿筆挺管家服與金邊眼鏡，負責發送 12/26 行前小叮嚀與維持古堡秩序。">
+                                <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-amber-100/10 border-2 border-amber-400/50 flex items-center justify-center shadow-inner mb-4 transition-transform duration-300 hover:scale-110 pointer-events-none">
+                                    <span class="text-7xl sm:text-8xl leading-none drop-shadow-[0_8px_16px_rgba(0,0,0,0.6)]">🐏</span>
+                                </div>
+                                <span class="text-amber-300/90 text-xs sm:text-sm font-bold tracking-widest border-y border-amber-400/40 px-3 py-1 pointer-events-none">
+                                    點擊查看本人照片
+                                </span>
+                            </button>
+                            <h3 class="text-xl font-bold text-red-950 mb-2 flex items-center gap-2">
+                                <span>🐏</span>
+                                <span>羊煩管家</span>
+                            </h3>
+                            <p class="text-sm sm:text-base text-stone-800 leading-relaxed flex-grow">
+                                手持古堡邀請函，身穿筆挺管家服與金邊眼鏡，負責發送 12/26 行前小叮嚀與維持古堡秩序。
+                            </p>
+                        </div>
+
+                        <!-- 肉會卡片 -->
+                        <div class="character-card rounded-xl p-4 sm:p-5 flex flex-col">
+                            <button type="button"
+                                class="photo-frame w-full rounded-lg overflow-hidden mb-4 aspect-[3/4] bg-gradient-to-b from-[#4a2720] via-[#2f1713] to-[#1a0c0a] flex flex-col items-center justify-center relative p-6 text-center select-none lightbox-trigger"
+                                data-img="肉.jpg"
+                                data-emoji="🥩"
+                                data-title="🥩 肉會"
+                                data-caption="古堡帳務與總籌擔當，坐鎮書房掌管羽毛筆與帳冊，確保每位貴賓都能盡興參與。">
+                                <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-amber-100/10 border-2 border-amber-400/50 flex items-center justify-center shadow-inner mb-4 transition-transform duration-300 hover:scale-110 pointer-events-none">
+                                    <span class="text-7xl sm:text-8xl leading-none drop-shadow-[0_8px_16px_rgba(0,0,0,0.6)]">🥩</span>
+                                </div>
+                                <span class="text-amber-300/90 text-xs sm:text-sm font-bold tracking-widest border-y border-amber-400/40 px-3 py-1 pointer-events-none">
+                                    點擊查看本人照片
+                                </span>
+                            </button>
+                            <h3 class="text-xl font-bold text-red-950 mb-2 flex items-center gap-2">
+                                <span>🥩</span>
+                                <span>肉會</span>
+                            </h3>
+                            <p class="text-sm sm:text-base text-stone-800 leading-relaxed flex-grow">
+                                古堡帳務與總籌擔當，坐鎮書房掌管羽毛筆與帳冊，確保每位貴賓都能盡興參與。
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. 倒數計時器 -->
+                <section class="bg-red-950/10 border-2 border-amber-900/30 rounded-xl p-5 sm:p-7 text-center mb-10">
+                    <h2 class="text-base sm:text-lg font-bold text-red-950 tracking-wider mb-1">
+                        ⏳ 活動時間：2026/12/26 14:00 (UTC+8)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-amber-900/80 mb-4">距離古堡聚會開始還有</p>
+                    <div id="countdown" class="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto">
+                        <div class="countdown-box rounded-lg py-3 px-1">
+                            <div id="days" class="text-2xl sm:text-3xl font-bold">--</div>
+                            <div class="text-xs text-amber-200/80 mt-1">天</div>
+                        </div>
+                        <div class="countdown-box rounded-lg py-3 px-1">
+                            <div id="hours" class="text-2xl sm:text-3xl font-bold">--</div>
+                            <div class="text-xs text-amber-200/80 mt-1">時</div>
+                        </div>
+                        <div class="countdown-box rounded-lg py-3 px-1">
+                            <div id="minutes" class="text-2xl sm:text-3xl font-bold">--</div>
+                            <div class="text-xs text-amber-200/80 mt-1">分</div>
+                        </div>
+                        <div class="countdown-box rounded-lg py-3 px-1">
+                            <div id="seconds" class="text-2xl sm:text-3xl font-bold">--</div>
+                            <div class="text-xs text-amber-200/80 mt-1">秒</div>
+                        </div>
+                    </div>
+                    <p id="countdown-ended" class="hidden text-lg font-bold text-red-900 mt-3">
+                        🎉 古堡大門已開啟！歡迎各位貴賓蒞臨！
+                    </p>
+                </section>
+
+                <!-- 5. 底部互動按鈕 -->
+                <footer class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+                    <button id="confirm-btn" type="button"
+                        class="btn-royal w-full sm:w-auto px-7 py-3.5 rounded-full text-base sm:text-lg font-bold tracking-wide inline-flex items-center justify-center gap-2">
+                        <span>💌</span>
+                        <span>我已收到，準備私訊官方帳號！</span>
+                    </button>
+                    <button id="reseal-btn" type="button"
+                        class="btn-outline-gold w-full sm:w-auto px-6 py-3.5 rounded-full text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2">
+                        <span>🔒</span>
+                        <span>重新封緘</span>
+                    </button>
+                </footer>
+            </article>
+        </section>
+
+    </main>
+
+    <!-- Lightbox 照片放大檢視 -->
+    <div id="lightbox" class="lightbox fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="relative max-w-xl w-full bg-[#241310] border-2 border-amber-500/80 rounded-2xl overflow-hidden shadow-2xl">
+            <button id="lightbox-close" type="button" aria-label="關閉預覽"
+                class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-red-950/90 text-amber-200 border border-amber-400/70 flex items-center justify-center font-bold hover:bg-red-800 transition cursor-pointer">
+                ✕
+            </button>
+            <div class="w-full min-h-[260px] flex items-center justify-center bg-gradient-to-b from-[#3d1f19] to-[#1a0c0a]">
+                <img id="lightbox-img" src="" alt="" class="w-full max-h-[65vh] object-contain hidden">
+                <div id="lightbox-fallback" class="w-full py-12 px-6 flex flex-col items-center justify-center text-center hidden">
+                    <span id="lightbox-emoji" class="text-9xl leading-none drop-shadow-[0_10px_24px_rgba(0,0,0,0.7)] mb-4"></span>
+                    <p class="text-xs sm:text-sm text-amber-200/85 bg-black/30 border border-amber-500/30 rounded-full px-4 py-1.5">
+                        上傳照片至同資料夾後即可顯示本人照片
+                    </p>
+                </div>
+            </div>
+            <div class="p-5 text-center bg-gradient-to-b from-[#2e1814] to-[#1a0d0b]">
+                <h4 id="lightbox-title" class="text-xl font-bold text-amber-200"></h4>
+                <p id="lightbox-caption" class="text-sm text-amber-100/85 mt-2 leading-relaxed"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂確認提示 Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="parchment rounded-2xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl">
+            <div class="text-5xl mb-3">🐏✨🐺</div>
+            <h3 class="text-2xl font-bold text-red-950 mb-2">古堡收到您的回函囉！</h3>
+            <p class="text-stone-800 leading-relaxed mb-6">
+                太棒了！記得有空去私訊<strong>「🐑羊肉堡揪來一些狼🐺」</strong>官方帳號，羊煩管家會悄悄送上 12/26 的行前小叮嚀唷！
+            </p>
+            <button id="modal-close-btn" type="button"
+                class="btn-royal px-8 py-2.5 rounded-full font-bold text-base">
+                好的，期待相見！
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // 1. 生成純 CSS 金色浮動微粒（不影響任何點擊事件）
+            const dustLayer = document.getElementById("dust-layer");
+            if (dustLayer) {
+                for (let i = 0; i < 24; i++) {
+                    const dot = document.createElement("span");
+                    dot.className = "dust";
+                    const size = Math.random() * 8 + 4;
+                    dot.style.width = size + "px";
+                    dot.style.height = size + "px";
+                    dot.style.left = Math.random() * 100 + "%";
+                    dot.style.setProperty("--dur", (Math.random() * 8 + 8) + "s");
+                    dot.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
+                    dot.style.animationDelay = (-Math.random() * 12) + "s";
+                    dustLayer.appendChild(dot);
+                }
+            }
+
+            // 2. 拆封與重新封緘互動
+            const envelopeSection = document.getElementById("envelope-section");
+            const letterSection = document.getElementById("letter-section");
+            const waxSealBtn = document.getElementById("wax-seal-btn");
+            const openBtn = document.getElementById("open-btn");
+            const resealBtn = document.getElementById("reseal-btn");
+            let isOpening = false;
+
+            function openEnvelope() {
+                if (isOpening) return;
+                isOpening = true;
+
+                waxSealBtn.classList.add("cracking");
+                envelopeSection.classList.add("opened");
+
+                setTimeout(function () {
+                    envelopeSection.style.opacity = "0";
+                    envelopeSection.style.transform = "translateY(-16px) scale(0.96)";
+                }, 400);
+
+                setTimeout(function () {
+                    envelopeSection.style.display = "none";
+                    letterSection.style.display = "block";
+                    requestAnimationFrame(function () {
+                        letterSection.classList.add("show");
+                    });
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    isOpening = false;
+                }, 850);
+            }
+
+            function closeEnvelope() {
+                letterSection.classList.remove("show");
+                setTimeout(function () {
+                    letterSection.style.display = "none";
+                    envelopeSection.style.display = "block";
+                    envelopeSection.classList.remove("opened");
+                    waxSealBtn.classList.remove("cracking");
+                    requestAnimationFrame(function () {
+                        envelopeSection.style.opacity = "1";
+                        envelopeSection.style.transform = "translateY(0) scale(1)";
+                    });
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                }, 450);
+            }
+
+            waxSealBtn.addEventListener("click", openEnvelope);
+            openBtn.addEventListener("click", openEnvelope);
+            resealBtn.addEventListener("click", closeEnvelope);
+
+            // 3. 倒數計時器（台灣時間 2026/12/26 14:00:00 UTC+8）
+            const targetTime = new Date("2026-12-26T14:00:00+08:00").getTime();
+            const daysEl = document.getElementById("days");
+            const hoursEl = document.getElementById("hours");
+            const minutesEl = document.getElementById("minutes");
+            const secondsEl = document.getElementById("seconds");
+            const countdownEl = document.getElementById("countdown");
+            const endedEl = document.getElementById("countdown-ended");
+
+            function updateCountdown() {
+                const now = Date.now();
+                const diff = targetTime - now;
+
+                if (diff <= 0) {
+                    countdownEl.classList.add("hidden");
+                    endedEl.classList.remove("hidden");
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const minutes = Math.floor((diff / (1000 * 60)) % 60);
+                const seconds = Math.floor((diff / 1000) % 60);
+
+                daysEl.textContent = String(days).padStart(2, "0");
+                hoursEl.textContent = String(hours).padStart(2, "0");
+                minutesEl.textContent = String(minutes).padStart(2, "0");
+                secondsEl.textContent = String(seconds).padStart(2, "0");
+            }
+
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+
+            // 4. Lightbox 照片放大檢視（支援真實照片與優雅備援）
+            const lightbox = document.getElementById("lightbox");
+            const lightboxImg = document.getElementById("lightbox-img");
+            const lightboxFallback = document.getElementById("lightbox-fallback");
+            const lightboxEmoji = document.getElementById("lightbox-emoji");
+            const lightboxTitle = document.getElementById("lightbox-title");
+            const lightboxCaption = document.getElementById("lightbox-caption");
+            const lightboxClose = document.getElementById("lightbox-close");
+
+            lightboxImg.addEventListener("error", function () {
+                lightboxImg.classList.add("hidden");
+                lightboxFallback.classList.remove("hidden");
+            });
+
+            lightboxImg.addEventListener("load", function () {
+                if (lightboxImg.getAttribute("src")) {
+                    lightboxImg.classList.remove("hidden");
+                    lightboxFallback.classList.add("hidden");
+                }
+            });
+
+            document.querySelectorAll(".lightbox-trigger").forEach(function (card) {
+                card.addEventListener("click", function () {
+                    const imgSrc = card.dataset.img || "";
+                    lightboxEmoji.textContent = card.dataset.emoji || "";
+                    lightboxTitle.textContent = card.dataset.title || "";
+                    lightboxCaption.textContent = card.dataset.caption || "";
+
+                    lightboxImg.classList.add("hidden");
+                    lightboxFallback.classList.add("hidden");
+                    lightboxImg.alt = card.dataset.title || "";
+                    lightboxImg.src = imgSrc;
+
+                    lightbox.classList.remove("hidden");
+                    lightbox.classList.add("flex");
+                });
+            });
+
+            function closeLightbox() {
+                lightbox.classList.add("hidden");
+                lightbox.classList.remove("flex");
+            }
+
+            lightboxClose.addEventListener("click", closeLightbox);
+            lightbox.addEventListener("click", function (e) {
+                if (e.target === lightbox) closeLightbox();
+            });
+
+            // 5. 「我已收到」確認提示窗與紙花效果
+            const confirmBtn = document.getElementById("confirm-btn");
+            const confirmModal = document.getElementById("confirm-modal");
+            const modalCloseBtn = document.getElementById("modal-close-btn");
+
+            function burstConfetti(originX, originY, count) {
+                const symbols = ["✨", "⭐", "🐑", "🐺", "🥩", "🕯️", "🎉"];
+                for (let i = 0; i < count; i++) {
+                    const el = document.createElement("span");
+                    el.className = "confetti-piece";
+                    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    el.style.left = originX + "px";
+                    el.style.top = originY + "px";
+                    el.style.fontSize = (Math.random() * 14 + 14) + "px";
+
+                    const angle = Math.random() * Math.PI * 2;
+                    const velocity = Math.random() * 220 + 70;
+                    el.style.setProperty("--tx", Math.cos(angle) * velocity + "px");
+                    el.style.setProperty("--ty", (Math.sin(angle) * velocity - 80) + "px");
+                    el.style.setProperty("--rot", ((Math.random() - 0.5) * 720) + "deg");
+
+                    document.body.appendChild(el);
+                    setTimeout(function () { el.remove(); }, 2500);
+                }
+            }
+
+            confirmBtn.addEventListener("click", function () {
+                const rect = confirmBtn.getBoundingClientRect();
+                burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 36);
+                confirmModal.classList.remove("hidden");
+                confirmModal.classList.add("flex");
+            });
+
+            modalCloseBtn.addEventListener("click", function () {
+                confirmModal.classList.add("hidden");
+                confirmModal.classList.remove("flex");
+            });
+
+            confirmModal.addEventListener("click", function (e) {
+                if (e.target === confirmModal) {
+                    confirmModal.classList.add("hidden");
+                    confirmModal.classList.remove("flex");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
